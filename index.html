@@ -1,0 +1,818 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <title>Catálogo MP3 imports</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&amp;family=Open+Sans:ital,wght@0,300..800;1,300..800&amp;family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;family=Quicksand:wght@300..700&amp;family=Roboto+Mono:ital,wght@0,100..700;1,100..700&amp;family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&amp;display=swap" rel="stylesheet">
+  
+<style>
+:root {
+  --fontBody: Open sans;
+  --fontTitle: Poppins;
+  --fontMono: Roboto Mono;
+
+  --color02: #f2f2f2;
+
+  --accent01: #05261d;
+  --accent02: #bdaf95;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #ddd;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.content {
+  position: relative;
+  margin: auto;
+  width: 794px;
+  overflow: hidden;
+}
+
+/**** header *****/
+
+header {
+  display: flex;
+  padding: 20px;
+  gap: 20px;
+  position: sticky;
+  top: 0px;
+  max-height: 100dvh;
+}
+
+.catalogoBtn {
+  cursor: pointer;
+  text-align: center;
+  transition: 0.25s;
+  display: grid;
+  text-transform: uppercase;
+  font: 300 9px / 106% var(--fontTitle);
+  width: 120px;
+  border-radius: 5px;
+  gap: 10px;
+  align-self: flex-start;
+}
+
+.catalogoBtn .thumb {
+  width: 100%;
+  height: 160px;
+  background-size: cover;
+  background-position: center;
+  grid-column: 1;
+  grid-row: 1;
+  border-radius: 5px;
+}
+
+.catalogoBtn.active .thumb {
+  border: 2px solid var(--accent01);
+  transform: scale(1.05);
+}
+
+.catalogoBtn span {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  padding: 10px 10px 6px;
+  z-index: 2;
+  align-self: flex-end;
+  background: var(--accent01);
+  color: var(--color02);
+  border-radius: 0px 0px 5px 5px;
+}
+
+.catalogoBtn.active span {
+  transform: scale(1.05);
+  margin-bottom: -1px;
+  margin-right: -4px;
+}
+
+.catalogoBtn strong {
+  font: 600 13px / 1 var(--fontBody);
+}
+
+/***** catalogo ****/
+
+section {
+  display: none;
+  width: 794px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+section.open {
+  display: block;
+}
+
+section > * {
+  margin-bottom: 3px;
+}
+
+/***** capa ****/
+
+.capa {
+  width: 794px;
+  height: 1123px;
+  position: relative;
+  display: grid;
+  background: center/cover;
+}
+
+.capa:before {
+  content: "";
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  background: linear-gradient(180deg, transparent, var(--accent01));
+  width: 100%;
+  height: 1123px;
+}
+
+.capa > div {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  grid-column: 1;
+  grid-row: 1;
+  gap: 40px;
+  padding: 20px;
+}
+
+.capa > div > div {
+  display: flex;
+  align-items: center;
+}
+
+.capa > div > div > img {
+  width: 200px;
+  height: 152px;
+  object-fit: cover;
+  margin-left: -20px;
+}
+
+.capa > div > div > h1 {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  text-transform: uppercase;
+  color: var(--color02);
+  font: 400 2rem / 1 var(--fontTitle);
+}
+
+.capa > div > div > h1 > strong {
+  font: 600 2.8rem / 1 var(--fontTitle);
+}
+
+.capa > div > p {
+  text-transform: uppercase;
+  color: var(--color02);
+  font: 400 1.5rem / 1 var(--fontTitle);
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+/***** informativo ****/
+
+.informativo {
+  width: 794px;
+  height: 1123px;
+  position: relative;
+  background: var(--accent01);
+  padding: 100px;
+  box-sizing: border-box;
+}
+
+.informativo:before {
+  content: "";
+  display: block;
+  width: -webkit-fill-available;
+  height: -webkit-fill-available;
+  position: absolute;
+  border: 3px solid var(--accent02);
+  border-radius: 10px;
+  margin: 50px 50px 100px;
+  top: 0;
+  left: 0;
+}
+
+.informativo:after {
+  content: "";
+  display: block;
+  width: -webkit-fill-available;
+  height: 130px;
+  background: url(https://i.imgur.com/249vxNo.png) center / 21%;
+  background-repeat: no-repeat;
+  position: absolute;
+  bottom: 37px;
+  left: 0;
+}
+
+.informativo .borda {
+  background: var(--accent01);
+  width: 30%;
+  height: 5px;
+  position: absolute;
+  bottom: 99px;
+  left: 35%;
+}
+
+.informativo h1 {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  color: var(--color02);
+  font: 500 2rem var(--fontTitle);
+}
+
+.informativo p {
+  text-align: justify;
+  white-space: break-spaces;
+  color: var(--color02);
+  font: 400 1rem / 2 var(--fontBody);
+}
+
+.informativo ul {
+  color: var(--color02);
+  font: 400 1rem / 2 var(--fontBody);
+  text-align: justify;
+}
+
+/***** conteudo ****/
+
+.conteudo,
+.conteudo > div{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 794px;
+  height: 1123px;
+  position: relative;
+  background: var(--accent01);
+  padding: 100px;
+  box-sizing: border-box;
+}
+
+.titulo:before {
+  content: "";
+  display: block;
+  width: -webkit-fill-available;
+  height: -webkit-fill-available;
+  position: absolute;
+  border: 3px solid var(--accent02);
+  border-radius: 10px;
+  margin: 50px 50px 100px;
+  top: 0;
+  left: 0;
+}
+
+.titulo:after {
+  content: "";
+  display: block;
+  width: -webkit-fill-available;
+  height: 130px;
+  background: url(https://i.imgur.com/249vxNo.png) center / 21%;
+  background-repeat: no-repeat;
+  position: absolute;
+  bottom: 37px;
+  left: 0;
+}
+
+.titulo .borda {
+  background: var(--accent01);
+  width: 30%;
+  height: 5px;
+  position: absolute;
+  bottom: 99px;
+  left: 35%;
+}
+
+.titulo h2 {
+  font: 500 2rem / 1 var(--fontTitle);
+  text-transform: Capitalize;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  width: -webkit-fill-available;
+  color: #fff;
+  text-shadow: 0 0px 10px RGBA(31, 31, 31, 0.25);
+}
+
+.titulo h2:before,
+.titulo h2:after {
+  content: "";
+  flex-grow: 1;
+  dislay: block;
+  height: 3px;
+  background: var(--accent02);
+}
+
+.page {
+  width: 794px;
+  height: 1123px;
+  background: #fff;
+  padding: 20px;
+box-sizing: border-box;
+position: relative;
+}
+
+.page:after {
+    content: "Valido durante agosto 2026";
+    text-transform: uppercase;
+    font: 600 .8rem var(--fontBody);
+    position: absolute;
+    bottom: 10px;
+}
+
+.conteudo article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.conteudo article:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.conteudo article img {
+  object-fit: cover;
+  max-height: 500px;
+  max-width: 400px;
+}
+
+.conteudo article > div {
+  display: flex;
+  flex-direction: column;
+  font: 400 1rem var(--fontBody);
+  box-sizing: border-box;
+  gap: 30px;
+  flex-grow: 1;
+}
+
+.conteudo article > div > div {
+  border-left: 2px solid #333;
+  display: flex;
+  flex-direction: column;
+}
+
+.conteudo article > div > div h1 {
+  font: 600 1.1rem/120% var(--fontTitle);
+  text-align: left;
+  text-transform: uppercase;
+  margin: 0px;
+  padding: 0px;
+  border-bottom: 2px solid #333;
+  padding-left: 10px;
+  padding-bottom: 5px;
+}
+
+.conteudo article > div > div p {
+  padding: 5px 10px;
+  margin: 0px;
+  font: 400 1rem var(--fontBody);
+}
+
+.conteudo article > div > div span {
+  font: 600 2rem/1 var(--fontTitle);
+  padding: 5px 10px 10px 10px;
+}
+
+.conteudo article > div > div strong {
+  display: block;
+  color: #fff;
+  text-transform: uppercase;
+  font: 600 1rem var(--fontTitle);
+  padding: 0 10px;
+  dding: 0 10px;
+  position: relative;
+}
+
+.conteudo article > div > div strong:before {
+  background: #f76524;
+  padding: 0 5px;
+}
+
+.conteudo article > div > div strong.estoque:before {
+  background: #335248;
+  content: "em estoque";
+}
+
+.conteudo article > div > div strong.janeiro:before {
+  content: "importação de janeiro";
+}
+article > div > div strong.fevereiro:before {
+  content: "importação de fevereiro";
+}
+article > div > div strong.março:before {
+  content: "importação de março";
+}
+article > div > div strong.junho:before {
+  content: "importação de junho";
+}
+article > div > div strong.julho:before {
+  content: "importação de julho";
+}
+article > div > div strong.agosto:before {
+  content: "importação de agosto";
+}
+article > div > div strong.setembro:before {
+  content: "importação de setembro";
+}
+article > div > div strong.outubro:before {
+  content: "importação de outubro";
+}
+article > div > div strong.novembro:before {
+  content: "importação de novembro";
+}
+article > div > div strong.dezembro:before {
+  content: "importação de dezembro";
+}
+
+.conteudo article > div > div:has(.esgotado) span {
+  display: none;
+}
+
+.conteudo article > div > div .esgotado {
+  color: red;
+  font-size: 2rem;
+  padding: 0 5px;
+}
+.conteudo article > div > div .esgotado:before {
+  content: "esgotado";
+  background: transparent;
+}
+
+.conteudo article > div > div .outlet:before {
+  content: "Outlet";
+  background: red;
+}
+
+article > div > div span:has(strike) {
+  display: flex;
+  flex-direction: column;
+}
+
+article > div > div span strike {
+  font-size: 56%;
+  text-decoration-color: red;
+}
+
+article > div > div span b {
+  font-weight: 600;
+}
+
+.conteudo article > div > div .outlet {
+  margin-bottom: 20px;
+}
+
+.conteudo article > div > div .outlet:after {
+  content: "Ultimas peças disponiveis!";
+  background: transparent;
+  color: red;
+  position: absolute;
+  bottom: -25px;
+  left: 10px;
+}
+
+.natural img {
+  max-width: 370px;
+}
+
+article[data-img="/7VgaxVr.png"],
+article[data-img="/pw7KKwR.png"],
+article[data-img="/oqsM3UJ.jpeg"],
+article[data-img="/5IRa4z6.jpeg"],
+article[data-img="/EYq1Czb.png"],
+article[data-img="/0GnKZ8v.jpeg"],
+article[data-img="/NSpiBxA.jpeg"] {
+  flex-direction: column !important;
+}
+
+article[data-img="/7VgaxVr.png"] > div,
+article[data-img="/pw7KKwR.png"] > div,
+article[data-img="/oqsM3UJ.jpeg"] > div,
+article[data-img="/5IRa4z6.jpeg"] > div,
+article[data-img="/EYq1Czb.png"] > div,
+article[data-img="/0GnKZ8v.jpeg"] > div,
+article[data-img="/NSpiBxA.jpeg"] > div {
+  flex-direction: row;
+  scale: 0.9;
+  margin-bottom: 20px;
+}
+
+article[data-img="/7VgaxVr.png"] .outlet:after,
+article[data-img="/pw7KKwR.png"] .outlet:after {
+  bottom: -39px !important;
+  line-height: 1;
+}
+
+article[data-img="/i6HptBu.png"] {
+  margin-top: 20px;
+}
+article[data-img="/i6HptBu.png"] img {
+  width: 385px;
+}
+article[data-img="/sO2Hu0S.jpeg"] img {
+  width: 405px;
+}
+article[data-img="/qgOjP02.png"] img {
+  width: 300px;
+}
+article[data-img="/NSpiBxA.jpeg"] img {
+  width: -webkit-fill-available;
+}
+</style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+  <body>
+<header></header>
+<main></main>
+<footer><button id="gerarPDF">baixar PDF</button></footer>
+
+    <script>
+const meses = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro"
+  ];
+
+function montarHeader() {
+    const $header = $("header").empty();
+    const $sections = $("main section");
+
+    $sections.each(function (index) {
+      const $section = $(this);
+      const $capa = $section.find(".capa");
+      const bg = $section.find(".capa").attr("style");
+
+        $header.append(`
+            <div class="catalogoBtn" data-index="${index}">
+                <div class="thumb" style="${bg}"></div>
+                <span>${$capa.find("h1").text()}</span>
+                <strong>${$capa.find("h1").text()}</strong>
+            </div>
+        `);
+    });
+
+    $header.off("click", ".catalogoBtn").on("click", ".catalogoBtn", function () {
+        const index = $(this).data("index");
+
+        $sections.removeClass("open").eq(index).addClass("open");
+        $(".catalogoBtn").removeClass("active");
+        $(this).addClass("active");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+
+    $(".catalogoBtn").first().trigger("click");
+}
+
+const URL = "https://script.google.com/macros/s/AKfycbxR01UPxcjMPtjfnWG6CqeayDW7OK-HSUkKB5acFnfXC1o4daAxONUReD13UiqlXGDCVg/exec";
+
+fetch(URL + "?aba=Capas&t=" + Date.now(), {
+  cache: "no-store"
+  })
+  .then((r) => r.json())
+  .then((capas) => {
+  const $main = $("main");
+  
+  capas.forEach((capa) => {
+    
+    const categoria = (capa.CATEGORIA || "").trim();
+    
+    const palavras = capa.TITULO.trim().split(/\s+/);
+    const primeira = palavras.shift();
+    
+    const $section = $(`
+            <section class="${categoria}">
+            <article class="capa" style="background-image:url('${capa.IMAGEM}')">
+            <div>
+            <div>
+            <img src="https://i.imgur.com/249vxNo.png" />
+            <h1>${primeira} <strong>${palavras.join(" ")}</strong></h1>
+            </div>
+            <p><span>MP3 Imports</span>${ meses[new Date().getMonth()] } ${new Date().getFullYear()}</p>
+            </div>
+            </article>
+            <article class="informativo"><div class="borda"></div> 
+            <h1>Bem-vindo a MP3 Imports!</h1>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed convallis, ligula in commodo auctor, leo lorem maximus nisl, ac feugiat diam magna et risus.Phasellus in porta dui, eget dictum ipsum. Donec faucibus arcu sed metus luctus, eu laoreet arcu dignissim.
+            Phasellus in porta dui, eget dictum ipsum. Donec faucibus arcu sed metus luctus, eu laoreet arcu dignissim.Phasellus in porta dui, eget dictum ipsum. Donec faucibus arcu sed metus luctus, eu laoreet arcu dignissim. 
+            Informações importante para realizar sua compra:</p> 
+            <ul>
+            <li>É necessário ter um <strong>CNPJ ativo</strong> independente do ramo de atividade;</li>
+            <li>Nosso <strong>pedido minimo</strong> é de R$2.000,00;</li> 
+            <li>Trabalhamos com frete <strong>Free on board (FOB)</strong>, o frete é por conta do cliente;</li>
+            <li>As formas de pagamento aceitas são: 
+            <ol> 
+            <li>Pix</li>
+            <li>Cartão de crédito</li>
+            <li>Depósito bancário</li>
+            <li>Boleto mediante analise de crédito aprovada</li>
+            </ol>
+            </li>
+            </ul>
+            </article>
+            <article class="conteudo"></article>
+            </section>
+        `);
+    
+    $main.append($section);
+    
+  });
+  
+  montarHeader();
+})
+  .catch(console.error);
+
+fetch(URL + "?aba=Produtos&t=" + Date.now(), {
+  cache: "no-store"
+  })
+  .then(r => r.json())
+  .then(produtos => {
+  produtos.forEach(produto => {
+    
+     // ==========================
+        // DESTINO (SECTION)
+        // ==========================
+
+        const catalogo = (produto["CATALOGO"] || "").trim();
+
+        const section = $(`section.${catalogo}`);
+
+        if (!section.length) return;
+
+        // article.conteudo da section
+        let destino = section.find(".conteudo");
+    
+     // ==========================
+        // MATERIAL
+        // ==========================
+
+        const material = (produto["MATERIAL"] || "").trim();
+    
+    const materialTitle = (produto["MATERIAL"] || "") .trim() .toLowerCase() .replace(/^./, c => c.toUpperCase());
+
+        if (material) {
+
+            let grupo = destino.children(`.${material}`);
+
+            if (!grupo.length) {
+                grupo = $(`<div class="${material}"><div class="titulo"><div class="borda"></div><h2>Linha ${materialTitle}</h2></div></div>`);
+                destino.append(grupo);
+            }
+
+            destino = grupo;
+        }
+    
+     // ==========================
+        // DADOS
+        // ==========================
+
+        const imagem = (produto["IMAGEM"] || "").trim();
+
+        const valorNormal = Number(produto["VALOR"] || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        const valorOutlet = Number(produto["VALOR OUTLET"] || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        let valor = valorNormal;
+
+        if (
+            (produto["LEGENDA"] || "").toUpperCase() === "OUTLET" &&
+            produto["VALOR OUTLET"]
+        ) {
+            valor = `
+                <strike>De ${valorNormal}</strike>
+                <b>Por ${valorOutlet}</b>
+            `;
+        }
+
+        const info = `
+            <div>
+                <h1>${produto["DESCRIÇÃO"]}</h1>
+                <p>${produto["DESCRITIVO"]} - G:${produto["GUARANI"]}</p>
+                <span>${valor}</span>
+                ${
+                    produto["LEGENDA"]
+                        ? `<strong class="${produto["LEGENDA"].toLowerCase()}"></strong>`
+                        : ""
+                }
+            </div>
+        `;
+
+        // ==========================
+        // PRODUTOS
+        // ==========================
+
+        if (imagem) {
+
+            let artigo = destino.children(`article[data-img="${imagem}"]`);
+
+            if (artigo.length) {
+
+                artigo.children("div").append(info);
+
+            } else {
+
+                destino.append(`
+                    <article data-img="${imagem}">
+                        <img src="https://i.imgur.com${imagem}" alt="${produto["DESCRIÇÃO"]}">
+                        <div>
+                            ${info}
+                        </div>
+                    </article>
+                `);
+
+            }
+
+        } else {
+
+            destino.append(`
+                <article>
+                    <img src="" alt="">
+                    <div>
+                        ${info}
+                    </div>
+                </article>
+            `);
+
+        }
+
+
+
+  });
+  
+  $(".conteudo, .conteudo > div").each(function () {
+
+        const container = $(this);
+
+        const artigos = container.children("article");
+
+        if (!artigos.length) return;
+
+        artigos.each(function (i) {
+
+            if (i % 2 === 0) {
+                container.append('<div class="page"></div>');
+            }
+
+            container.children(".page").last().append(this);
+
+        });
+
+    });
+})
+  .catch(console.error);
+
+
+$("#gerarPDF").on("click", function () {
+  
+    gerarPDF();
+});
+  </script>
+  
+
+</body></html>
